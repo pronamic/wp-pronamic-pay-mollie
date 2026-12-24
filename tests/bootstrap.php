@@ -36,23 +36,21 @@ if ( ! is_dir( __DIR__ . '/../wordpress/wp-content/' ) ) {
 
 $db_dropin_file = __DIR__ . '/../wordpress/wp-content/db.php';
 
-if ( ! is_file( $db_dropin_file ) ) {
-	// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents
-	file_put_contents(
-		$db_dropin_file,
-		str_replace(
-			[
-				'{SQLITE_IMPLEMENTATION_FOLDER_PATH}',
-				'{SQLITE_PLUGIN}',
-			],
-			[
-				__DIR__ . '/../vendor/wordpress/sqlite-database-integration',
-				'sqlite-database-integration/load.php',
-			],
-			file_get_contents( __DIR__ . '/../vendor/wordpress/sqlite-database-integration/db.copy' )
-		)
-	);
-}
+// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents
+file_put_contents(
+	$db_dropin_file,
+	str_replace(
+		[
+			'{SQLITE_IMPLEMENTATION_FOLDER_PATH}',
+			'{SQLITE_PLUGIN}',
+		],
+		[
+			__DIR__ . '/../vendor/wp-plugin/sqlite-database-integration',
+			'sqlite-database-integration/load.php',
+		],
+		file_get_contents( __DIR__ . '/../vendor/wp-plugin/sqlite-database-integration/db.copy' )
+	)
+);
 
 /**
  * Plugin.
@@ -60,7 +58,7 @@ if ( ! is_file( $db_dropin_file ) ) {
 tests_add_filter(
 	'muplugins_loaded',
 	function (): void {
-		require __DIR__ . '/../vendor/wordpress/sqlite-database-integration/load.php';
+		require __DIR__ . '/../vendor/wp-plugin/sqlite-database-integration/load.php';
 
 		require __DIR__ . '/../pronamic-pay-mollie.php';
 	}
