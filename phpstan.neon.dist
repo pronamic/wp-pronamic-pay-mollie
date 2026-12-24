@@ -6,8 +6,5 @@ parameters:
 	scanDirectories:
 		- vendor/wp-cli
 		- vendor/woocommerce/action-scheduler
-	ignoreErrors:
-		-
-			identifier: missingType.generics
 	dynamicConstantNames:
 		- WP_CLI

@@ -225,6 +225,10 @@ class Integration extends AbstractGatewayIntegration {
 	 * @return void
 	 */
 	public function save_post( $post_id ) {
+		if ( $post_id <= 0 ) {
+			return;
+		}
+
 		\delete_post_meta( $post_id, '_pronamic_gateway_mollie_profile_id' );
 
 		$config = $this->get_config( $post_id );

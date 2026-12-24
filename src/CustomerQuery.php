@@ -17,7 +17,7 @@ class CustomerQuery {
 	/**
 	 * Query arguments.
 	 *
-	 * @var array<string, int>
+	 * @var array<string, int|null>
 	 */
 	private $args;
 
