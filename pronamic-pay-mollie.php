@@ -46,20 +46,11 @@ require_once __DIR__ . '/vendor/autoload_packages.php';
 add_filter(
 	'pronamic_pay_gateways',
 	function ( $gateways ) {
-		$integration = new \Pronamic\WordPress\Pay\Gateways\Mollie\Integration();
-
-		/*
-		 * Pronamic Pay applies this filter before `init`, translating here
-		 * triggers a `_load_textdomain_just_in_time` notice.
-		 */
-		add_action(
-			'init',
-			static function () use ( $integration ) {
-				$integration->set_manual_url( \__( 'https://www.pronamicpay.com/en/manuals/how-to-connect-mollie-to-wordpress-with-pronamic-pay/', 'pronamic-pay-mollie' ) );
-			}
+		$gateways[] = new \Pronamic\WordPress\Pay\Gateways\Mollie\Integration(
+			[
+				'manual_url' => 'https://www.pronamicpay.com/en/manuals/how-to-connect-mollie-to-wordpress-with-pronamic-pay/',
+			]
 		);
-
-		$gateways[] = $integration;
 
 		return $gateways;
 	}
