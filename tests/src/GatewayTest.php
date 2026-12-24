@@ -424,6 +424,23 @@ class GatewayTest extends TestCase {
 	}
 
 	/**
+	 * Test that a customer to user connection failure does not abort copying the customer ID to the user.
+	 *
+	 * @link https://github.com/pronamic/wp-pronamic-pay-mollie/issues/117
+	 */
+	public function test_copy_customer_id_to_wp_user_with_connect_failure() {
+		$payment = $this->get_payment_with_connect_failure();
+
+		$payment->config_id = $this->config_id;
+
+		$payment->set_meta( 'mollie_customer_id', 'cst_8wmqcHMN4U' );
+
+		$payment->add_subscription( new Subscription() );
+
+		$this->gateway->copy_customer_id_to_wp_user( $payment );
+	}
+
+	/**
 	 * Get payment for which connecting the Mollie customer to the WordPress user fails.
 	 *
 	 * @return Payment
