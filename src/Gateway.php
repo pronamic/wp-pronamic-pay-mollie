@@ -1006,7 +1006,7 @@ class Gateway extends Core_Gateway {
 					$user = \get_user_by( 'id', $user_id );
 
 					if ( false !== $user ) {
-						$this->customer_data_store->connect_mollie_customer_to_wp_user( $mollie_customer, $user );
+						$this->connect_mollie_customer_to_wp_user( $payment, $mollie_customer, $user );
 					}
 				}
 			}
@@ -1588,7 +1588,7 @@ class Gateway extends Core_Gateway {
 				$user = \get_user_by( 'id', $user_id );
 
 				if ( false !== $user ) {
-					$this->customer_data_store->connect_mollie_customer_to_wp_user( $mollie_customer, $user );
+					$this->connect_mollie_customer_to_wp_user( $payment, $mollie_customer, $user );
 				}
 			}
 		}
@@ -1603,6 +1603,38 @@ class Gateway extends Core_Gateway {
 		}
 
 		return $mollie_customer->get_id();
+	}
+
+	/**
+	 * Connect Mollie customer to WordPress user.
+	 *
+	 * The connection is not required to process a payment, a failure is
+	 * therefore added as a note to the payment instead of being thrown.
+	 *
+	 * @link https://github.com/pronamic/wp-pronamic-pay-mollie/issues/117
+	 * @param Payment  $payment  Payment.
+	 * @param Customer $customer Mollie customer.
+	 * @param \WP_User $user     WordPress user.
+	 * @return void
+	 */
+	private function connect_mollie_customer_to_wp_user( Payment $payment, Customer $customer, \WP_User $user ) {
+		try {
+			$this->customer_data_store->connect_mollie_customer_to_wp_user( $customer, $user );
+		} catch ( \Exception $exception ) {
+			$note = \sprintf(
+				/* translators: 1: Mollie customer ID, 2: WordPress user ID, 3: error message */
+				\__( 'Could not connect Mollie customer "%1$s" to WordPress user "%2$s": %3$s', 'pronamic-pay-mollie' ),
+				(string) $customer->get_id(),
+				(string) $user->ID,
+				$exception->getMessage()
+			);
+
+			try {
+				$payment->add_note( $note );
+			} catch ( \Exception ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+				// A note that cannot be added should not abort the payment either.
+			}
+		}
 	}
 
 	/**
@@ -1662,7 +1694,7 @@ class Gateway extends Core_Gateway {
 
 				$this->customer_data_store->get_or_insert_customer( $customer );
 
-				$this->customer_data_store->connect_mollie_customer_to_wp_user( $customer, $user );
+				$this->connect_mollie_customer_to_wp_user( $payment, $customer, $user );
 			}
 		}
 	}

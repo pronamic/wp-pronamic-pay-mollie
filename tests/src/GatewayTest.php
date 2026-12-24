@@ -14,6 +14,9 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Pronamic\WordPress\Http\Factory;
 use Pronamic\WordPress\Mollie\BankTransferPaymentRequest;
+use Pronamic\WordPress\Mollie\Client;
+use Pronamic\WordPress\Mollie\Customer as MollieCustomer;
+use Pronamic\WordPress\Mollie\Payment as MolliePayment;
 use Pronamic\WordPress\Mollie\PaymentRequest;
 use Pronamic\WordPress\Money\Money;
 use Pronamic\WordPress\Pay\Customer;
@@ -375,5 +378,91 @@ class GatewayTest extends TestCase {
 			[ 1, false, 'cst_8wmqcHMN4U', false ],
 			[ 1, '', 'cst_8wmqcHMN4U', false ],
 		];
+	}
+
+	/**
+	 * Test that a customer to user connection failure does not abort creating a customer.
+	 *
+	 * @link https://github.com/pronamic/wp-pronamic-pay-mollie/issues/117
+	 */
+	public function test_create_customer_for_payment_with_connect_failure() {
+		$payment = $this->get_payment_with_connect_failure();
+
+		$client = $this->createMock( Client::class );
+		$client->method( 'create_customer' )->willReturn( new MollieCustomer( 'cst_8wmqcHMN4U' ) );
+
+		$this->set_gateway_property( 'client', $client );
+
+		$method = new \ReflectionMethod( $this->gateway, 'create_customer_for_payment' );
+
+		$this->assertSame( 'cst_8wmqcHMN4U', $method->invoke( $this->gateway, $payment ) );
+	}
+
+	/**
+	 * Test that a customer to user connection failure does not abort a payment update.
+	 *
+	 * @link https://github.com/pronamic/wp-pronamic-pay-mollie/issues/117
+	 */
+	public function test_update_payment_with_connect_failure() {
+		$payment = $this->get_payment_with_connect_failure();
+
+		$this->set_gateway_property( 'profile_data_store', $this->createMock( ProfileDataStore::class ) );
+
+		$mollie_payment = $this->createMock( MolliePayment::class );
+		$mollie_payment->method( 'get_id' )->willReturn( 'tr_7UhSN1zuXS' );
+		$mollie_payment->method( 'get_status' )->willReturn( 'paid' );
+		$mollie_payment->method( 'get_profile_id' )->willReturn( 'pfl_QkEhN94Ba' );
+		$mollie_payment->method( 'get_customer_id' )->willReturn( 'cst_8wmqcHMN4U' );
+		$mollie_payment->method( 'get_links' )->willReturn( (object) [] );
+
+		$payment->expects( $this->once() )->method( 'save' );
+
+		$this->gateway->update_payment_from_mollie_payment( $payment, $mollie_payment );
+
+		// Set after connecting the customer to the user.
+		$this->assertSame( 'cst_8wmqcHMN4U', $payment->get_meta( 'mollie_customer_id' ) );
+	}
+
+	/**
+	 * Get payment for which connecting the Mollie customer to the WordPress user fails.
+	 *
+	 * @return Payment
+	 */
+	private function get_payment_with_connect_failure() {
+		$customer_data_store = $this->createMock( CustomerDataStore::class );
+
+		$customer_data_store
+			->expects( $this->once() )
+			->method( 'connect_mollie_customer_to_wp_user' )
+			->willThrowException( new \Exception( 'Database error: foreign key constraint fails' ) );
+
+		$this->set_gateway_property( 'customer_data_store', $customer_data_store );
+
+		$customer = new Customer();
+
+		$customer->set_user_id( 1 );
+
+		$payment = $this->getMockBuilder( Payment::class )->onlyMethods( [ 'add_note', 'save' ] )->getMock();
+
+		$payment
+			->expects( $this->once() )
+			->method( 'add_note' )
+			->with( $this->stringContains( 'foreign key constraint fails' ) );
+
+		$payment->set_customer( $customer );
+
+		return $payment;
+	}
+
+	/**
+	 * Set gateway property.
+	 *
+	 * @param string $name  Property name.
+	 * @param object $value Property value.
+	 */
+	private function set_gateway_property( $name, $value ) {
+		$property = new \ReflectionProperty( $this->gateway, $name );
+
+		$property->setValue( $this->gateway, $value );
 	}
 }
