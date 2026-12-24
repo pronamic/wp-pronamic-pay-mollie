@@ -89,9 +89,16 @@ class ScriptsController {
 		 */
 		$file = '../assets/dist/wc-legacy-checkout.js';
 
+		/**
+		 * The plugins URL is never empty.
+		 *
+		 * @var non-empty-string $url
+		 */
+		$url = \plugins_url( $file, __FILE__ );
+
 		\wp_register_script(
 			'pronamic-pay-mollie-wc-legacy-checkout',
-			\plugins_url( $file, __FILE__ ),
+			$url,
 			[
 				'jquery',
 				'mollie.js',

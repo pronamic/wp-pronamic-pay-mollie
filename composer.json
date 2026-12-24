@@ -38,7 +38,7 @@
 	},
 	"config": {
 		"platform": {
-			"php": "8.2"
+			"php": "8.2.27"
 		},
 		"platform-check": false,
 		"sort-packages": true,
@@ -51,10 +51,22 @@
 		},
 		"wp-slug": "pronamic-pay-mollie"
 	},
+	"extra": {
+		"installer-paths": {
+			"vendor/{$vendor}/{$name}/": [
+				"type:wordpress-plugin"
+			]
+		}
+	},
 	"repositories": [
 		{
-			"url": "https://github.com/wordpress/sqlite-database-integration.git",
-			"type": "git"
+			"name": "wp-packages",
+			"type": "composer",
+			"url": "https://repo.wp-packages.org",
+			"only": [
+				"wp-plugin/*",
+				"wp-theme/*"
+			]
 		}
 	],
 	"require": {
@@ -76,16 +88,17 @@
 		"phpmetrics/phpmetrics": "^2.9",
 		"phpstan/extension-installer": "^1.4",
 		"phpstan/phpstan": "^2.1",
+		"phpunit/phpunit": "^9.6",
 		"pronamic/wp-coding-standards": "^2.4",
 		"solvebeam/wp-hooks-documentor": "^1.4",
 		"rector/rector": "^2.2",
 		"roots/wordpress": "^6.8",
 		"szepeviktor/phpstan-wordpress": "^2.0",
-		"vimeo/psalm": "^5.26",
-		"wordpress/sqlite-database-integration": "^2.2",
+		"vimeo/psalm": "^6.0",
 		"wp-cli/dist-archive-command": "*",
 		"wp-cli/wp-cli": "^2.12",
 		"wp-phpunit/wp-phpunit": "^6.8",
+		"wp-plugin/sqlite-database-integration": "^3.1",
 		"yoast/phpunit-polyfills": "^4.0"
 	},
 	"scripts": {

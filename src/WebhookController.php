@@ -204,7 +204,7 @@ class WebhookController {
 
 		$payment->add_note( $this->get_webhook_status_check_note( $action_id ) );
 
-		if ( ! \is_int( $action_id ) || $action_id <= 0 ) {
+		if ( $action_id <= 0 ) {
 			// Update payment if action could not be scheduled.
 			Plugin::update_payment( $payment, false );
 		}

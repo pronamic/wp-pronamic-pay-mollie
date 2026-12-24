@@ -271,12 +271,12 @@ class CLI {
 	/**
 	 * CLI Mollie payments.
 	 *
-	 * @param array<string> $args       Arguments.
-	 * @param array<string> $assoc_args Associative arguments.
+	 * @param array<string>              $args       Arguments.
+	 * @param array<string, bool|string> $assoc_args Associative arguments.
 	 * @return void
 	 */
 	public function wp_cli_payments( $args, $assoc_args ) {
-		$assoc_args = \wp_parse_args(
+		$options = \wp_parse_args(
 			$assoc_args,
 			[
 				'api_key' => null,
@@ -287,11 +287,11 @@ class CLI {
 			]
 		);
 
-		$api_key = $assoc_args['api_key'];
-		$api_url = $assoc_args['api_url'];
-		$from    = $assoc_args['from'];
-		$limit   = $assoc_args['limit'];
-		$format  = $assoc_args['format'];
+		$api_key = (string) $options['api_key'];
+		$api_url = (string) $options['api_url'];
+		$from    = $options['from'];
+		$limit   = $options['limit'];
+		$format  = (string) $options['format'];
 
 		if ( empty( $api_key ) ) {
 			\WP_CLI::error( 'This command requires an API key for authentication' );
@@ -300,8 +300,6 @@ class CLI {
 		$client = new Client( $api_key );
 
 		$payments = [];
-
-		$api_url = $assoc_args['api_url'];
 
 		if ( null !== $limit ) {
 			$api_url = \add_query_arg( 'limit', $limit, $api_url );
@@ -385,19 +383,19 @@ class CLI {
 	 * @link https://docs.mollie.com/reference/v2/payments-api/list-payments
 	 * @link https://make.wordpress.org/cli/handbook/internal-api/wp-cli-add-command/
 	 * @link https://developer.wordpress.org/reference/classes/wpdb/query/
-	 * @param array<string> $args       Arguments.
-	 * @param array<string> $assoc_args Associative arguments.
+	 * @param array<string>              $args       Arguments.
+	 * @param array<string, bool|string> $assoc_args Associative arguments.
 	 * @return void
 	 */
 	public function wp_cli_payments_cancel( $args, $assoc_args ) {
-		$assoc_args = \wp_parse_args(
+		$options = \wp_parse_args(
 			$assoc_args,
 			[
 				'api_key' => null,
 			]
 		);
 
-		$api_key = $assoc_args['api_key'];
+		$api_key = (string) $options['api_key'];
 
 		if ( empty( $api_key ) ) {
 			\WP_CLI::error( 'This command requires an API key for authentication' );
