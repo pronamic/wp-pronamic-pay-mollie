@@ -6,10 +6,16 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased]
 
+## [4.22.1] - 2026-12-24
+
 ### Fixed
 
 - Fixed translations being loaded before `init` by no longer making the Mollie manual URL translatable ([pronamic/wp-pay-core#201](https://github.com/pronamic/wp-pay-core/issues/201)).
 - Fixed a failure to link a Mollie customer to a WordPress user aborting the start or status update of a payment, the failure is now added as a payment note ([#117](https://github.com/pronamic/wp-pronamic-pay-mollie/issues/117)).
+
+Full set of changes: [`4.22.0...4.22.1`][4.22.1]
+
+[4.22.1]: https://github.com/pronamic/wp-pronamic-pay-mollie/compare/v4.22.0...v4.22.1
 
 ## [4.22.0] - 2026-11-02
 
@@ -829,7 +835,7 @@ Full set of changes: [`4.6.0...4.7.0`][4.7.0]
 ## 1.0.0 - 2015-01-19
 - First release.
 
-[unreleased]: https://github.com/pronamic/wp-pronamic-pay-mollie/compare/v4.22.0...HEAD
+[unreleased]: https://github.com/pronamic/wp-pronamic-pay-mollie/compare/v4.22.1...HEAD
 [4.6.0]: https://github.com/pronamic/wp-pronamic-pay-mollie/compare/4.5.0...4.6.0
 [4.5.0]: https://github.com/pronamic/wp-pronamic-pay-mollie/compare/4.4.1...4.5.0
 [4.4.1]: https://github.com/pronamic/wp-pronamic-pay-mollie/compare/4.4.0...4.4.1
