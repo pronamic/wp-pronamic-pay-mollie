@@ -6,6 +6,10 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed translations being loaded before `init` by no longer making the Mollie manual URL translatable ([pronamic/wp-pay-core#201](https://github.com/pronamic/wp-pay-core/issues/201)).
+
 ## [4.22.0] - 2026-11-02
 
 ### Composer
